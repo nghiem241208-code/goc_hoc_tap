@@ -7,9 +7,9 @@
 <style>
   :root {
     --bg: #0e1726;
-    --card: #1a1622;
-    --accent1: #f39c12;
-    --accent2: #9b59b6;
+    --card: #1a2333;
+    --accent1: #00b4d8;
+    --accent2: #ff9f43;
     --text: #e6eef8;
     --muted: #94a3b8;
   }
@@ -58,7 +58,7 @@
   .option input{ margin-right:8px; }
   .option {
     display: block;
-    background: #241827;
+    background: #020018;
     margin: 6px 0;
     padding: 8px;
     border-radius: 8px;
@@ -72,13 +72,39 @@
     cursor: pointer;
   }
   input[type=text]{
-    width:90%; padding:8px; border-radius:6px; border:1px solid #332437; background:#0b0610; color:var(--text);
+    width:90%; padding:8px; border-radius:6px; border:1px solid #0b1e74; background:#0b0610; color:var(--text);
   }
   .result {
     margin: 20px auto;
     color: var(--accent1);
   }
   .answer{ margin-top:8px; color:var(--accent1); }
+  /*
+ * CSS cho hiệu ứng chuyển trang giữa các file HTML (Fade Out/Fade In)
+ */
+
+/* Lớp phủ chuyển đổi toàn màn hình */
+#page-transition-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  /* Sử dụng màu nền chính của bạn. Thay đổi nếu cần. */
+  background-color: var(--bg, #0e1726); 
+  opacity: 0;
+  visibility: hidden;
+  z-index: 9999;
+  /* Hiệu ứng chuyển đổi: 400ms */
+  transition: opacity 0.4s ease-in-out, visibility 0.4s ease-in-out;
+}
+
+/* 1. Kích hoạt hiệu ứng Fade Out khi chuyển trang (body.is-leaving) */
+/* 2. Kích hoạt hiệu ứng Fade In khi trang mới tải xong (khi class bị xóa) */
+body.is-leaving #page-transition-overlay {
+  opacity: 1;
+  visibility: visible;
+}
 </style>
 </head>
 <body>
@@ -309,30 +335,35 @@ function showStorage(ch,b){
 // ------------------ Điều hướng ------------------
 function backToLessons(ch){playClick();lessonDetail.classList.remove("active");openChapter(ch);}
 function backToLesson(ch,b){playClick();contentDiv.classList.remove("active");openLesson(ch,b);}
+// ------------------ Chức năng chuyển trang đồng nhất ------------------
+
+// Hàm mới để xử lý chuyển trang có hiệu ứng
+function navigate(url) {
+  // 1. Kích hoạt hiệu ứng fade-out/overlay (400ms)
+  document.body.classList.add('is-leaving');
+  
+  // 2. Chờ 400ms (phải khớp với CSS transition) rồi chuyển trang
+  setTimeout(() => {
+    window.location.href = url;
+  }, 400); 
+}
+
+// Xử lý hiệu ứng Fade In khi trang MỚI TẢI XONG
+document.addEventListener('DOMContentLoaded', () => {
+  // Đảm bảo lớp phủ chuyển trang biến mất (Fade In)
+  document.body.classList.remove('is-leaving');
+});
+
+// ---------------------------------------------------------------------
 </script>
+
 <!-- Nút quay lại trang chính -->
 <div style="margin-top:30px;">
   <button class="btn" onclick="window.location.href='index.html'">
     ← Quay lại trang chính
- </button>
- <!-- Nút quay lại Góc học tập -->
-<div style="text-align:center;margin:40px 0;">
-  <button 
-    onclick="window.location.href='index.html#study'"
-    style="
-      background-color:#2a9d8f;
-      color:white;
-      padding:10px 16px;
-      border:none;
-      border-radius:10px;
-      cursor:pointer;
-      font-size:16px;
-      transition:0.3s;
-    "
-    onmouseover="this.style.backgroundColor='#219080'"
-    onmouseout="this.style.backgroundColor='#2a9d8f'">
-    ← Quay lại Góc học tập
   </button>
+
+</div>
 </div>
 </body>
 </html>
